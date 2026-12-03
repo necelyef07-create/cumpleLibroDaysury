@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Érase una vez... ¡Felices 40!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Lora:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #fce4ec 0%, #f3e5f5 50%, #e1bee7 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Lora', serif;
+      padding: 15px;
+      overflow-x: hidden;
+    }
+
+    /* Contenedor principal del libro */
+    .book-wrapper {
+      width: 100%;
+      max-width: 440px;
+      min-height: 640px;
+      position: relative;
+      perspective: 1500px;
+    }
+
+    .page {
+      display: none;
+      width: 100%;
+      min-height: 640px;
+      border-radius: 12px 24px 24px 12px;
+      box-shadow: 
+        -8px 0 15px rgba(106, 27, 154, 0.2),
+        0 15px 35px rgba(136, 14, 79, 0.25),
+        inset 12px 0 20px rgba(0, 0, 0, 0.08);
+      padding: 28px 24px;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      animation: pageTurn 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+      overflow: hidden;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    @keyframes pageTurn {
+      0% {
+        opacity: 0;
+        transform: rotateY(-18deg) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: rotateY(0deg) scale(1);
+      }
+    }
+
+    /* ================= PORTADA ================= */
+    .cover {
+      background: linear-gradient(135deg, #f8bbd0 0%, #f48fb1 45%, #ec407a 100%);
+      border: 4px solid #ad1457;
+      border-left: 16px solid #880e4f;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .cover-inner-border {
+      border: 2px solid rgba(255, 215, 0, 0.75);
+      border-radius: 16px;
+      width: 100%;
+      height: 100%;
+      min-height: 575px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 70%);
+    }
+
+    .floral-corner {
+      position: absolute;
+      font-size: 2.3rem;
+      line-height: 1;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.2));
+      pointer-events: none;
+    }
+    .fc-tl { top: 10px; left: 10px; }
+    .fc-tr { top: 10px; right: 10px; }
+    .fc-bl { bottom: 10px; left: 10px; }
+    .fc-br { bottom: 10px; right: 10px; }
+    .fc-tm { top: 6px; left: 50%; transform: translateX(-50%); font-size: 1.9rem; }
+    .fc-bm { bottom: 6px; left: 50%; transform: translateX(-50%); font-size: 1.9rem; }
+
+    .cover-plaque {
+      background: linear-gradient(145deg, #fff9fb, #fce4ec);
+      border: 3px double #d4af37;
+      border-radius: 20px;
+      padding: 32px 22px;
+      box-shadow: 0 10px 25px rgba(136, 14, 79, 0.3);
+      margin: 20px 0;
+      z-index: 2;
+    }
+
+    .cover-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 3.3rem;
+      color: #880e4f;
+      text-shadow: 1px 1px 2px rgba(212, 175, 55, 0.4);
+      line-height: 1.1;
+    }
+
+    .cover-subtitle {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.85rem;
+      color: #6a1b9a;
+      margin-top: 10px;
+      letter-spacing: 1.5px;
+    }
+
+    /* ================= PÁGINAS INTERIORES ================= */
+    .story-page {
+      background: linear-gradient(to right, #f5ebe0 0%, #fffdf9 8%, #fffdf9 95%, #f3e5f5 100%);
+      border: 2px solid #e1bee7;
+      border-left: 14px solid #ba68c8;
+      color: #4a235a;
+    }
+
+    .page-header {
+      text-align: center;
+      font-size: 1.3rem;
+      color: #ad1457;
+      border-bottom: 1px dashed #ce93d8;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      font-family: 'Great Vibes', cursive;
+      font-size: 2rem;
+    }
+
+    /* Marco para la foto: Fondo blanco con manchas rosadas suaves si sobra espacio */
+    .photo-frame {
+      width: 100%;
+      height: 230px;
+      background-color: #ffffff;
+      /* Manchas rosadas suaves de fondo simuladas con gradientes radiales sutiles */
+      background-image: 
+        radial-gradient(circle at 20% 30%, rgba(252, 228, 236, 0.6) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(248, 187, 208, 0.5) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(253, 238, 242, 0.8) 0%, transparent 60%);
+      border: 6px solid #ffffff;
+      outline: 2px solid #f48fb1;
+      border-radius: 10px;
+      box-shadow: 0 6px 16px rgba(136, 14, 79, 0.15);
+      overflow: hidden;
+      margin: 8px 0 14px 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* object-fit: contain hace que la foto vertical se vea COMPLETA sin recortar */
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain; 
+      display: block;
+    }
+
+    .story-text {
+      font-size: 1.03rem;
+      line-height: 1.65;
+      text-align: justify;
+      color: #3e1f47;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .story-text p:first-letter {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.5rem;
+      color: #c2185b;
+      float: left;
+      line-height: 0.8;
+      padding-right: 8px;
+      padding-top: 4px;
+    }
+
+    .highlights {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #fce4ec;
+      border: 1px solid #f48fb1;
+      color: #880e4f;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* ================= PÁGINA FINAL Y TARTA ================= */
+    .final-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.35rem;
+      color: #ad1457;
+      text-align: center;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .cake-instruction {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #7b1fa2;
+      background: #f3e5f5;
+      padding: 6px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .cake-stage {
+      position: relative;
+      width: 100%;
+      height: 270px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 15px;
+      touch-action: none;
+    }
+
+    .candles-40 {
+      display: flex;
+      gap: 24px;
+      margin-bottom: -6px;
+      z-index: 5;
+    }
+
+    .candle-digit {
+      position: relative;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 3.4rem;
+      font-weight: 900;
+      color: #ff4081;
+      text-shadow: 
+        0 2px 0 #ad1457,
+        0 0 10px rgba(255, 64, 129, 0.4);
+      line-height: 1;
+      cursor: pointer;
+      padding: 5px;
+    }
+
+    .flame {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 28px;
+      background: radial-gradient(ellipse at bottom, #fff 10%, #ffeb3b 45%, #ff9800 80%, #ff5722 100%);
+      border-radius: 50% 50% 35% 35%;
+      box-shadow: 0 0 15px #ff9800, 0 0 30px #ffeb3b;
+      animation: flicker 0.25s infinite alternate;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .flame.out {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.1);
+      pointer-events: none;
+    }
+
+    .smoke {
+      position: absolute;
+      top: -35px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.4rem;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .smoke.rise {
+      animation: smokeUp 1.5s ease-out forwards;
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+      100% { transform: translateX(-50%) scale(1.08) rotate(2deg); }
+    }
+
+    @keyframes smokeUp {
+      0% { opacity: 0.9; transform: translateX(-50%) translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateX(-30%) translateY(-45px) scale(1.6); }
+    }
+
+    .cake-top {
+      width: 190px;
+      height: 55px;
+      background: linear-gradient(to right, #f8bbd0, #fce4ec, #f48fb1);
+      border-radius: 14px 14px 4px 4px;
+      position: relative;
+      box-shadow: inset 0 -6px 0 #ec407a;
+      z-index: 3;
+    }
+
+    .cake-top::after {
+      content: "🌸 💜 🌸 💜 🌸";
+      position: absolute;
+      bottom: 8px;
+      width: 100%;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .cake-bottom {
+      width: 245px;
+      height: 70px;
+      background: linear-gradient(to right, #ce93d8, #f3e5f5, #ba68c8);
+      border-radius: 12px 12px 8px 8px;
+      position: relative;
+      box-shadow: inset 0 -8px 0 #8e24aa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .cake-bottom span {
+      background: #fff;
+      color: #880e4f;
+      padding: 3px 14px;
+      border-radius: 12px;
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.4rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .cake-plate {
+      width: 280px;
+      height: 14px;
+      background: linear-gradient(to right, #d4af37, #fff59d, #d4af37);
+      border-radius: 50%;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+      z-index: 1;
+    }
+
+    .wish-message {
+      display: none;
+      text-align: center;
+      background: linear-gradient(135deg, #fce4ec, #f3e5f5);
+      border: 2px solid #ec407a;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 8px;
+      color: #880e4f;
+      font-weight: 600;
+      animation: popIn 0.5s ease;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .nav-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid #f3e5f5;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #ec407a, #ab47bc);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-family: 'Lora', serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(171, 71, 188, 0.35);
+      transition: transform 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-cover {
+      background: linear-gradient(135deg, #880e4f, #ad1457);
+      border: 2px solid #ffd54f;
+      font-size: 1.1rem;
+      padding: 12px 28px;
+      margin-top: 15px;
+      z-index: 2;
+    }
+
+    .page-number {
+      font-size: 0.85rem;
+      color: #8e24aa;
+      font-style: italic;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      z-index: 999;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="book-wrapper">
+
+    <!-- PORTADA -->
+    <div class="page cover active" id="page-0">
+      <div class="cover-inner-border">
+        <span class="floral-corner fc-tl">🌹🌸</span>
+        <span class="floral-corner fc-tm">🌷🌺🌷</span>
+        <span class="floral-corner fc-tr">🌸🌹</span>
+        <span class="floral-corner fc-bl">🌺🌸</span>
+        <span class="floral-corner fc-bm">🌹🌷🌹</span>
+        <span class="floral-corner fc-br">🌸🌺</span>
+
+        <div class="cover-plaque">
+          <div style="font-size: 1.6rem; margin-bottom: 5px;">👑✨</div>
+          <h1 class="cover-title">Érase una vez...</h1>
+          <p class="cover-subtitle">UN CUENTO ESPECIAL DE CUMPLEAÑOS</p>
+        </div>
+
+        <button class="btn btn-cover" onclick="goToPage(1)">Abrir el cuento 📖</button>
+      </div>
+    </div>
+
+    <!-- PÁGINA 1 -->
+    <div class="page story-page" id="page-1">
+      <div class="page-header">Capítulo I: Una dama muy especial</div>
+
+      <!-- FOTO 1 (Vertical completa + Fondo blanco con manchas rosadas) -->
+      <div class="photo-frame">
+        <img src="pagina1.jpeg" alt="Foto 1">
+      </div>
+
+      <div class="story-text">
+        <p>
+          Había una vez una señorita encantadora, llena de alegría y con un corazón enorme. A ella le fascinaban los pequeños grandes placeres de la vida: disfrutar de un delicioso <strong>arroz con pollo colombiano</strong>, la compañía fiel y juguetona de los <strong>perros</strong>, y rodearse de hermosas <strong>flores rosadas y moradas</strong> que alegraban cada rincón de su hogar.
+        </p>
+        <div class="highlights">
+          <span class="badge">🍲 Arroz con pollo</span>
+          <span class="badge">🐶 Perritos</span>
+          <span class="badge">🌸 Flores rosadas y moradas 💜</span>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <button class="btn" onclick="goToPage(0)">⬅ Portada</button>
+        <span class="page-number">Página 1</span>
+        <button class="btn" onclick="goToPage(2)">Siguiente ➡</button>
+      </div>
+    </div>
+
+    <!-- PÁGINA 2 -->
+    <div class="page story-page" id="page-2">
+      <div class="page-header">Capítulo II: Un reino lleno de amor</div>
+
+      <!-- FOTO 2 (Vertical completa + Fondo blanco con manchas rosadas) -->
+      <div class="photo-frame">
+        <img src="pagina2.jpeg" alt="Foto 2">
+      </div>
+
+      <div class="story-text">
+        <p>
+          Un buen día, el destino la unió con su <strong>príncipe azul</strong>, con quien construyó una historia de amor sincera y compañerismo. Juntos formaron un hogar maravilloso y tuvieron <strong>dos hijos que la quieren muchísimo</strong>, la admiran cada día y agradecen tener a la mejor mamá a su lado.
+        </p>
+      </div>
+
+      <div class="nav-controls">
+        <button class="btn" onclick="goToPage(1)">⬅ Anterior</button>
+        <span class="page-number">Página 2</span>
+        <button class="btn" onclick="goToPage(3)">Siguiente ➡</button>
+      </div>
+    </div>
+
+    <!-- PÁGINA 3 -->
+    <div class="page story-page" id="page-3">
+      <h2 class="final-title">...y son felices la familia para siempre.</h2>
+
+      <!-- FOTO 3 (Vertical completa + Fondo blanco con manchas rosadas) -->
+      <div class="photo-frame" style="height: 155px;">
+        <img src="pagina3.jpeg" alt="Foto 3">
+      </div>
+
+      <div class="cake-instruction" id="instruction-text">
+        ✨ ¡Pasa el dedo por encima de las velas del 40 para apagarlas! ✨
+      </div>
+
+      <div class="cake-stage" id="cake-area">
+        <div class="candles-40">
+          <div class="candle-digit" data-candle="4">
+            <div class="flame" id="flame-4"></div>
+            <div class="smoke" id="smoke-4">💨</div>
+            4
+          </div>
+          <div class="candle-digit" data-candle="0">
+            <div class="flame" id="flame-0"></div>
+            <div class="smoke" id="smoke-0">💨</div>
+            0
+          </div>
+        </div>
+        <div class="cake-top"></div>
+        <div class="cake-bottom">
+          <span>¡Felices 40!</span>
+        </div>
+        <div class="cake-plate"></div>
+      </div>
+
+      <div class="wish-message" id="wish-message">
+        🎉 ¡Feliz Cumpleaños! Que todos tus deseos se hagan realidad. ¡Te queremos mucho! 💖🌸
+      </div>
+
+      <div class="nav-controls">
+        <button class="btn" onclick="goToPage(2)">⬅ Anterior</button>
+        <span class="page-number">Fin</span>
+        <button class="btn" onclick="resetCandles()">Encender velas 🔥</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let candlesOut = { '4': false, '0': false };
+
+    function goToPage(pageNum) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + pageNum).classList.add('active');
+    }
+
+    function blowCandle(num) {
+      if (candlesOut[num]) return;
+      candlesOut[num] = true;
+
+      const flame = document.getElementById('flame-' + num);
+      const smoke = document.getElementById('smoke-' + num);
+      
+      flame.classList.add('out');
+      smoke.classList.add('rise');
+
+      if (candlesOut['4'] && candlesOut['0']) {
+        document.getElementById('instruction-text').style.display = 'none';
+        document.getElementById('wish-message').style.display = 'block';
+        launchConfetti();
+        playBirthdayTune();
+      }
+    }
+
+    const cakeArea = document.getElementById('cake-area');
+
+    function checkPointerOverCandles(clientX, clientY) {
+      ['4', '0'].forEach(num => {
+        const candleEl = document.querySelector(`[data-candle="${num}"]`);
+        const rect = candleEl.getBoundingClientRect();
+        if (
+          clientX >= rect.left - 25 &&
+          clientX <= rect.right + 25 &&
+          clientY >= rect.top - 45 &&
+          clientY <= rect.bottom + 15
+        ) {
+          blowCandle(num);
+        }
+      });
+    }
+
+    cakeArea.addEventListener('touchmove', (e) => {
+      const touch = e.touches[0];
+      checkPointerOverCandles(touch.clientX, touch.clientY);
+    }, { passive: true });
+
+    cakeArea.addEventListener('touchstart', (e) => {
+      const touch = e.touches[0];
+      checkPointerOverCandles(touch.clientX, touch.clientY);
+    }, { passive: true });
+
+    cakeArea.addEventListener('mousemove', (e) => {
+      if (e.buttons === 1) {
+        checkPointerOverCandles(e.clientX, e.clientY);
+      }
+    });
+
+    cakeArea.addEventListener('click', (e) => {
+      checkPointerOverCandles(e.clientX, e.clientY);
+    });
+
+    function resetCandles() {
+      candlesOut = { '4': false, '0': false };
+      ['4', '0'].forEach(num => {
+        document.getElementById('flame-' + num).classList.remove('out');
+        document.getElementById('smoke-' + num).classList.remove('rise');
+      });
+      document.getElementById('instruction-text').style.display = 'block';
+      document.getElementById('wish-message').style.display = 'none';
+    }
+
+    function launchConfetti() {
+      const colors = ['#f48fb1', '#ce93d8', '#ffd54f', '#ff4081', '#ab47bc', '#ffffff'];
+      for (let i = 0; i < 65; i++) {
+        const conf = document.createElement('div');
+        conf.classList.add('confetti');
+        conf.style.left = Math.random() * 100 + 'vw';
+        conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        conf.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+        conf.style.animationDelay = (Math.random() * 0.5) + 's';
+        document.body.appendChild(conf);
+        setTimeout(() => conf.remove(), 5000);
+      }
+    }
+
+    function playBirthdayTune() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [
+          { f: 261.63, d: 0.25 }, { f: 261.63, d: 0.25 }, { f: 293.66, d: 0.5 },
+          { f: 261.63, d: 0.5 },  { f: 349.23, d: 0.5 },  { f: 329.63, d: 0.9 }
+        ];
+        let time = ctx.currentTime;
+        notes.forEach(n => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = n.f;
+          gain.gain.setValueAtTime(0.15, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + n.d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(time);
+          osc.stop(time + n.d);
+          time += n.d + 0.05;
+        });
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
